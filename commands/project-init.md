@@ -1,0 +1,461 @@
+---
+description: Interactive project configuration wizard - sets up CLAUDE.md with tool paths and commands
+model: sonnet
+---
+
+Run interactive project setup wizard to create/update project CLAUDE.md with tool paths, commands, and conventions.
+
+## Purpose
+
+First-time project configuration that persists across all sessions. This wizard:
+- Detects your tools and saves their paths
+- Configures common commands (test, build, run)
+- Documents project structure and conventions
+- Creates a CLAUDE.md that makes Claude "remember" your setup forever
+
+## Process
+
+### 1. Check Existing Configuration
+```
+Checking for existing CLAUDE.md...
+[Found / Not found]
+
+[If found]:
+"CLAUDE.md already exists. Would you like to update it? (Y/n)"
+  - Yes: Proceed with updates
+  - No: Exit without changes
+
+[If not found]:
+"Let's create your project CLAUDE.md configuration."
+```
+
+### 2. Gather Project Information
+
+**Basic Info:**
+```
+Project name?
+> [USER_INPUT]
+
+Brief description?
+> [USER_INPUT]
+
+Primary language/framework?
+  1. Python
+  2. Node.js / JavaScript / TypeScript
+  3. Java
+  4. Go
+  5. Rust
+  6. Ruby
+  7. PHP
+  8. .NET / C#
+  9. Other
+
+> [USER_CHOICE]
+```
+
+### 3. Configure Tool Paths (Language-Specific)
+
+**For Python Projects:**
+```
+Python interpreter path? (Leave blank to auto-detect)
+> [USER_INPUT or blank]
+
+[If blank]: Attempting auto-detection...
+  - Try: python --version
+  - Try: python3 --version
+  - Try: py --version
+
+[If found]: ✅ Auto-detected: [PATH] (Python [VERSION])
+[If not found]: ⚠️  Cannot auto-detect. Please provide full path:
+
+[Test provided path]
+✅ Verified: Python [VERSION] at [PATH]
+
+Package manager? (pip/poetry/pipenv)
+> pip
+
+Virtual environment location? (Leave blank if none)
+> .venv
+```
+
+**For Node.js Projects:**
+```
+Node.js path? (Leave blank to auto-detect)
+> [blank for auto]
+
+✅ Auto-detected: [PATH] (Node.js [VERSION])
+
+npm path? (Leave blank to auto-detect)
+> [blank for auto]
+
+Package manager? (npm/yarn/pnpm)
+> npm
+```
+
+**For Java Projects:**
+```
+Java JDK path?
+> [USER_INPUT]
+
+✅ Verified: Java [VERSION]
+
+Build tool? (maven/gradle/ant)
+> gradle
+
+Gradle wrapper location?
+> ./gradlew
+```
+
+### 4. Configure Common Commands
+
+```
+Test command?
+Examples:
+  - Python: python -m pytest tests/
+  - Node: npm test
+  - Java: ./gradlew test
+
+> [USER_INPUT]
+
+[Test the command]
+✅ Command works
+
+Build command? (Leave blank if none)
+> [USER_INPUT]
+
+Run/Start command?
+> [USER_INPUT]
+
+Lint command? (Leave blank if none)
+> [USER_INPUT]
+
+Format command? (Leave blank if none)
+> [USER_INPUT]
+```
+
+### 5. Environment Variables (Optional)
+
+```
+Any critical environment variables?
+
+Format: KEY=value (one per line, blank line when done)
+
+Examples:
+  DATABASE_URL=postgresql://localhost/mydb
+  API_KEY=dev-key-123
+  DEBUG=true
+
+> [USER_INPUT lines]
+> [USER_INPUT lines]
+> [blank line to finish]
+
+✅ Captured [N] environment variables
+```
+
+### 6. Project Structure Notes (Optional)
+
+```
+Any important directories or conventions to note?
+
+Examples:
+  - Tests in tests/ directory
+  - Source code in src/
+  - Entry point: app.py
+
+> [USER_INPUT, blank line to finish]
+
+✅ Documented project structure
+```
+
+### 7. Generate & Save Configuration
+
+```
+Generating CLAUDE.md...
+
+Configuration summary:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Project: [NAME]
+Language: [LANGUAGE]
+
+Tool Paths:
+  - Python: C:\Python311\python.exe (v3.11.5)
+  - pip: C:\Python311\Scripts\pip.exe
+
+Commands:
+  - Test: python -m pytest tests/ -v
+  - Run: python app.py
+  - Lint: flake8 src/
+
+Environment:
+  - DATABASE_URL
+  - API_KEY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Saving to ./CLAUDE.md...
+✅ Created successfully!
+
+Verifying configuration...
+✅ All tool paths tested and working
+✅ Test command executed successfully
+```
+
+### 8. Final Steps
+
+```
+✅ Project configuration complete!
+
+📄 Created: ./CLAUDE.md
+💡 This file will be loaded automatically in every session
+🔄 Configuration persists even after /clear
+
+Recommended next steps:
+  1. Commit CLAUDE.md to git (so your team uses same config)
+  2. Restart Claude Code (close and reopen VS Code)
+  3. Verify with: /memory
+
+Would you like to see the generated CLAUDE.md? (Y/n)
+
+[If yes: Display contents]
+```
+
+## Generated CLAUDE.md Structure
+
+The wizard creates a CLAUDE.md file with this structure:
+
+```markdown
+# [PROJECT_NAME]
+
+> [DESCRIPTION]
+
+## Runtime Environment & Tool Paths
+
+### Python
+```bash
+C:\Python311\python.exe
+```
+
+### pip
+```bash
+C:\Python311\Scripts\pip.exe
+```
+
+## Common Commands
+
+### Run Tests
+```bash
+python -m pytest tests/ -v
+```
+
+### Run Application
+```bash
+python app.py
+```
+
+### Lint Code
+```bash
+flake8 src/
+```
+
+## Environment Variables
+
+Required for this project:
+```bash
+export DATABASE_URL="postgresql://localhost/mydb"
+export API_KEY="dev-key-123"
+export DEBUG="true"
+```
+
+## Project Structure
+
+- `src/` - Source code
+- `tests/` - Test files
+- `app.py` - Main entry point
+- `.venv/` - Virtual environment
+
+## Tech Stack
+
+- Python 3.11.5
+- pytest 7.4.0
+- Flask 2.3.0
+
+---
+*Generated by Claude Code Optimization Framework*
+*Last updated: [DATE]*
+```
+
+## Error Handling
+
+### Cannot Find Tool
+```
+❌ Cannot find [TOOL]
+
+Tried:
+  - [tool] --version
+  - which [tool]
+
+Please provide the full path to [TOOL]:
+> [USER_INPUT]
+
+[Retry test]
+```
+
+### Command Test Fails
+```
+❌ Command failed: [COMMAND]
+   Error: [ERROR_MESSAGE]
+
+This command doesn't work yet. Options:
+  1. Try a different command
+  2. Skip for now (can add later)
+  3. Cancel setup
+
+> [USER_CHOICE]
+```
+
+### Permission Issues
+```
+⚠️  Cannot write to current directory
+
+Error: [PERMISSION_ERROR]
+
+Options:
+  1. Run setup from project root directory
+  2. Check directory permissions
+  3. Cancel and run manually
+
+> [USER_CHOICE]
+```
+
+## Advanced Options
+
+During setup, offer optional advanced configuration:
+
+```
+Advanced configuration? (y/N)
+> y
+
+[If yes, ask additional questions]:
+
+Pre-commit hooks? (y/N)
+> y
+
+Which hooks?
+  1. Auto-format code
+  2. Run linter
+  3. Run tests
+  4. All of the above
+
+> 4
+
+CI/CD platform? (github/gitlab/jenkins/none)
+> github
+
+Docker configuration? (y/N)
+> n
+```
+
+## Example Session
+
+```
+You: /project-init
+
+Claude: "Let's set up your project configuration.
+
+Project name?
+> My Python API
+
+Brief description?
+> RESTful API for user management
+
+Primary language?
+  1. Python
+  2. Node.js
+  [...]
+> 1
+
+Python interpreter path? (Leave blank to auto-detect)
+> [blank]
+
+Attempting auto-detection...
+✅ Auto-detected: C:\Python311\python.exe (Python 3.11.5)
+
+Package manager? (pip/poetry/pipenv)
+> pip
+
+Virtual environment location? (Leave blank if none)
+> .venv
+
+Test command?
+> python -m pytest tests/ -v
+
+Testing command...
+✅ Command works (found 15 tests)
+
+Build command? (Leave blank if none)
+> [blank]
+
+Run/Start command?
+> python app.py
+
+Environment variables? (KEY=value, blank line when done)
+> DATABASE_URL=postgresql://localhost/mydb
+> SECRET_KEY=dev-secret-123
+> [blank]
+
+✅ Captured 2 environment variables
+
+Generating CLAUDE.md...
+
+Configuration summary:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Project: My Python API
+Language: Python
+
+Tool Paths:
+  - Python: C:\Python311\python.exe (v3.11.5)
+  - pip: C:\Python311\Scripts\pip.exe
+
+Commands:
+  - Test: python -m pytest tests/ -v
+  - Run: python app.py
+
+Environment:
+  - DATABASE_URL
+  - SECRET_KEY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ Saved to ./CLAUDE.md
+
+This configuration will persist across all sessions.
+
+Commit CLAUDE.md to git? (Y/n)
+> y
+
+[Creates git commit if in git repository]
+✅ Committed configuration to git
+
+✅ Setup complete! Restart VS Code to load the new configuration."
+```
+
+## Benefits
+
+✅ **One-time setup** - Never configure paths again for this project
+✅ **Persistent** - Survives `/clear`, restarts, new sessions
+✅ **Team-friendly** - Commit to git for consistent team setup
+✅ **Auto-detection** - Finds tools automatically when possible
+✅ **Validated** - Tests all paths and commands before saving
+✅ **Comprehensive** - Covers tools, commands, environment, structure
+
+## Related Commands
+
+- `/configure-tool` - Configure a single tool path
+- `/memory` - View current CLAUDE.md
+- `/save-preference` - Quick-save a single preference
+
+## Notes
+
+- Run this from your **project root directory**
+- The wizard can be re-run to update configuration
+- Existing CLAUDE.md will be backed up before changes
+- All paths are tested before being saved
+- Skip any questions by pressing Enter (can add later)

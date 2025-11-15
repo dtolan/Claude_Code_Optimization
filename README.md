@@ -1,6 +1,8 @@
 # 🚀 Claude Code Optimization Framework
 
-> Save 40-80% on tokens, work faster, and get better results from Claude Code
+**Version 1.1.0** | [Changelog](CHANGELOG.md) | [GitHub](https://github.com/dtolan/Claude_Code_Optimization)
+
+> Save 40-90% on tokens, work faster, and get better results from Claude Code
 
 ## 🎯 What is this?
 
@@ -9,16 +11,17 @@ This is a **plug-and-play optimization framework** for Claude Code that makes yo
 ## 💰 Why should you care?
 
 **Real Impact:**
-- 💵 **Save 40-80% on token costs** (typical savings: $0.20+ per session)
+- 💵 **Save 40-90% on token costs** (typical savings: $0.30+ per session)
 - ⚡ **Get answers faster** with focused, efficient responses
 - ✅ **Better code quality** through structured planning
 - 🎯 **Fewer mistakes** by planning before executing
+- 🛠️ **16 powerful slash commands** for common workflows
 
 **Example:**
 ```
 Without optimization: 100,000 tokens = $0.30 per session
-With optimization:     40,000 tokens = $0.12 per session
-Annual savings (100 sessions): ~$18+
+With optimization:     20,000 tokens = $0.06 per session
+Annual savings (100 sessions): ~$24+
 ```
 
 ## 🆕 Who is this for?
@@ -34,21 +37,99 @@ Annual savings (100 sessions): ~$18+
 
 ## 🚀 Quick Start (Choose Your Path)
 
-### ⭐ Option 1: The Super Easy Way (Recommended)
+### ⭐ Option 1: Automated Setup (Recommended - 30 seconds)
 
-Just tell Claude to install it! Open Claude Code and paste this:
+Clone the repository and run the setup script:
 
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/dtolan/Claude_Code_Optimization
+cd Claude_Code_Optimization
+.\setup.ps1
 ```
-Install the optimization framework from https://github.com/yourusername/Claude_Code_Optimization
+
+**Mac/Linux:**
+```bash
+git clone https://github.com/dtolan/Claude_Code_Optimization
+cd Claude_Code_Optimization
+./setup.sh
 ```
 
-Claude will automatically:
-1. Download all templates
-2. Install them in the right locations
-3. Configure optimal settings
-4. Explain what was installed
+**⚠️ IMPORTANT:** After setup completes, **restart VS Code** (close and reopen completely) to enable the commands!
+
+The script will:
+1. ✅ Install commands, templates, and agents
+2. ✅ Backup existing configurations
+3. ✅ Show you what was installed
+4. ✅ Remind you to restart VS Code
+
+**Verify installation:**
+```bash
+.\verify.ps1    # Windows
+./verify.sh     # Mac/Linux
+```
 
 **That's it!** ✅
+
+> 📘 **Detailed setup instructions:** See [SETUP.md](SETUP.md) for troubleshooting and manual installation
+
+---
+
+### 🔄 Updating & Re-running Setup
+
+**Good news: Setup scripts are safe to run multiple times!**
+
+#### What Happens When You Re-run
+
+✅ **Automatic Backups** - Your customizations are saved before being replaced:
+- `CLAUDE.md.backup.20251114-214245` (timestamped)
+- `settings.json.backup.20251114-214245`
+
+✅ **Smart Updates** - Shows what's new vs. updated:
+```
+[UPDATE] optimize          ← Existing file updated
+[NEW]    new-command       ← Newly added file
+```
+
+✅ **No Data Loss** - All your custom settings are backed up
+
+#### Common Use Cases
+
+**Update to latest version:**
+```bash
+git pull origin main
+./setup.sh --full    # or .\setup.ps1 -Full
+```
+
+**Fix broken installation:**
+```bash
+./setup.sh --full    # Reinstalls everything
+```
+
+**Add missing components:**
+```bash
+./setup.sh --templates-only    # Just add templates
+```
+
+#### Restore from Backup
+
+**Windows:**
+```powershell
+# List backups
+dir $env:USERPROFILE\.claude\*.backup.*
+
+# Restore
+copy "$env:USERPROFILE\.claude\CLAUDE.md.backup.20251114-214245" "$env:USERPROFILE\.claude\CLAUDE.md"
+```
+
+**Mac/Linux:**
+```bash
+# List backups
+ls ~/.claude/*.backup.*
+
+# Restore
+cp ~/.claude/CLAUDE.md.backup.20251114-214245 ~/.claude/CLAUDE.md
+```
 
 ---
 
@@ -61,12 +142,12 @@ This file works across ALL your projects.
 **Windows:**
 ```bash
 # In PowerShell
-curl https://raw.githubusercontent.com/yourusername/Claude_Code_Optimization/main/templates/user-CLAUDE.md -o $env:USERPROFILE\.claude\CLAUDE.md
+curl https://raw.githubusercontent.com/dtolan/Claude_Code_Optimization/main/templates/user-CLAUDE.md -o $env:USERPROFILE\.claude\CLAUDE.md
 ```
 
 **Mac/Linux:**
 ```bash
-curl https://raw.githubusercontent.com/yourusername/Claude_Code_Optimization/main/templates/user-CLAUDE.md -o ~/.claude/CLAUDE.md
+curl https://raw.githubusercontent.com/dtolan/Claude_Code_Optimization/main/templates/user-CLAUDE.md -o ~/.claude/CLAUDE.md
 ```
 
 **Step 2: Copy the settings file**
@@ -75,12 +156,12 @@ This enables Plan Mode by default (plans before executing).
 
 **Windows:**
 ```bash
-curl https://raw.githubusercontent.com/yourusername/Claude_Code_Optimization/main/templates/settings.json -o $env:USERPROFILE\.claude\settings.json
+curl https://raw.githubusercontent.com/dtolan/Claude_Code_Optimization/main/templates/settings.json -o $env:USERPROFILE\.claude\settings.json
 ```
 
 **Mac/Linux:**
 ```bash
-curl https://raw.githubusercontent.com/yourusername/Claude_Code_Optimization/main/templates/settings.json -o ~/.claude/settings.json
+curl https://raw.githubusercontent.com/dtolan/Claude_Code_Optimization/main/templates/settings.json -o ~/.claude/settings.json
 ```
 
 **Step 3: Verify installation**
@@ -161,17 +242,45 @@ You should see your new CLAUDE.md file loaded! ✅
 
 ---
 
-### ⚡ Slash Commands (Optional)
+### ⚡ Slash Commands (Optional but Powerful!)
 
-**What they do:** Custom shortcuts for common tasks.
+**What they do:** Custom shortcuts for common tasks with massive token savings.
 
-**Available commands:**
-- `/optimize` - Analyze current conversation for token efficiency
-- `/review-quick` - Fast code review focused on critical issues
-- `/commit-semantic` - Generate semantic commit messages
-- `/estimate-cost` - Show token usage and cost for session
+**16 commands organized by category:**
+
+**📊 Context Management:**
+- `/context-status` - Monitor context usage (saves 10K+ tokens)
+- `/save-checkpoint` - Save progress for resuming (saves 5-10K tokens)
+- `/clear-smart` - Smart context reset (saves 80-90% rebuild cost)
+
+**🔍 Project Intelligence:**
+- `/analyze-project` - Rapid architecture discovery (84% token reduction)
+- `/setup-project-context` - Initialize project conventions (67% reduction)
+
+**⚡ Workflow Acceleration:**
+- `/plan-work` - Interactive task breakdown (85-95% reduction)
+- `/decide-approach` - Technical decision analysis (90%+ reduction)
+
+**✅ Quality & Diagnostics:**
+- `/quick-diagnose` - Fast error diagnosis (92% reduction)
+- `/pre-commit-check` - Pre-commit quality checks (95% reduction)
+
+**🛠️ Setup & Configuration:**
+- `/configure-tool` - Persist tool paths (solves #1 frustration)
+- `/project-init` - Interactive project setup wizard
+
+**📈 Optimization:**
+- `/optimize` - Analyze conversation efficiency
+- `/estimate-cost` - Show token usage and costs
+
+**🔄 Development Workflow:**
+- `/review-quick` - Fast code review
+- `/commit-semantic` - Generate semantic commits
+- `/setup-optimization` - Install/update framework
 
 **Installation:** Copy [commands/](commands/) to `~/.claude/commands/`
+
+**Learn more:** See [commands/README.md](commands/README.md) for detailed documentation
 
 ---
 
@@ -498,18 +607,15 @@ Once you're comfortable with basics, explore:
 
 ### Deep Dive Documentation
 
-- 📖 [Detailed Optimization Guide](DETAILED-GUIDE.md) - Complete reference
 - 🎓 [What is Claude Code?](docs/what-is-claude-code.md) - Absolute beginner guide
+- ❓ [FAQ](docs/faq.md) - Common questions and answers
 - 📋 [Plan Mode Guide](docs/plan-mode-guide.md) - When and how to use
-- 💰 [Token Economy](docs/token-economy.md) - Understanding costs
-- 🎯 [Model Selection](docs/model-selection.md) - Decision framework
+- 🔧 [Workflow Patterns](docs/workflow-patterns.md) - Advanced commands, agents, MCP, hooks
 - 📝 [Quick Reference](docs/quick-reference.md) - Cheat sheet
-- ❓ [FAQ](docs/faq.md) - Common questions
 
 ### Example Library
 
-- 📚 [Before & After Examples](examples/before-and-after.md) - Real optimization cases
-- 💬 [Sample Conversations](examples/sample-conversations.md) - Effective prompts
+- 📚 [Before & After Examples](examples/before-and-after.md) - Real optimization cases with token savings
 
 ---
 
@@ -531,8 +637,8 @@ See [LICENSE](LICENSE) for details.
 
 ## 🌟 Support
 
-- 🐛 **Issues:** [GitHub Issues](https://github.com/yourusername/Claude_Code_Optimization/issues)
-- 💬 **Discussions:** [GitHub Discussions](https://github.com/yourusername/Claude_Code_Optimization/discussions)
+- 🐛 **Issues:** [GitHub Issues](https://github.com/dtolan/Claude_Code_Optimization/issues)
+- 💬 **Discussions:** [GitHub Discussions](https://github.com/dtolan/Claude_Code_Optimization/discussions)
 - 📧 **Questions:** Open an issue with the `question` label
 
 ---
@@ -556,7 +662,7 @@ After installation, you should have:
 - ✅ Fewer mistakes and rework
 - ✅ Clear approval process before execution
 
-**Not seeing these benefits?** Check the [Troubleshooting](#-troubleshooting) section or [open an issue](https://github.com/yourusername/Claude_Code_Optimization/issues).
+**Not seeing these benefits?** Check the [Troubleshooting](#-troubleshooting) section or [open an issue](https://github.com/dtolan/Claude_Code_Optimization/issues).
 
 ---
 

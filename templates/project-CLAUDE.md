@@ -6,6 +6,83 @@ This file provides project-specific context that overrides user-level settings. 
 
 ---
 
+## ⚙️ Runtime Environment & Tool Paths
+
+**CRITICAL: Claude checks this section FIRST for tool paths.**
+
+When specified, Claude MUST use these exact paths for all commands. This prevents "command not found" errors and eliminates the need to specify full paths repeatedly.
+
+### Python
+```bash
+# Full path to Python interpreter
+# Example Windows: C:\Python311\python.exe
+# Example Mac/Linux: /usr/local/bin/python3.11
+[NOT_CONFIGURED]
+```
+
+### Node.js
+```bash
+# Full path to Node.js runtime
+# Example Windows: C:\Program Files\nodejs\node.exe
+# Example Mac/Linux: /usr/local/bin/node
+[NOT_CONFIGURED]
+```
+
+### npm / Package Manager
+```bash
+# Full path to npm or yarn/pnpm
+# Example: C:\Program Files\nodejs\npm.cmd
+[NOT_CONFIGURED]
+```
+
+### Java
+```bash
+# Full path to Java JDK
+# Example Windows: C:\Program Files\Java\jdk-17\bin\java.exe
+# Example Mac/Linux: /usr/lib/jvm/java-17/bin/java
+[NOT_CONFIGURED]
+```
+
+### Build Tools (Maven/Gradle)
+```bash
+# Full path to build tool
+# Example: ./gradlew (project-local wrapper)
+# Example: C:\tools\apache-maven-3.9.0\bin\mvn.cmd
+[NOT_CONFIGURED]
+```
+
+### Other Tools
+```bash
+# Add any other critical tool paths here
+# Format: One path per line, with descriptive comment
+# Example:
+# Ruby: /usr/local/bin/ruby
+# Go: /usr/local/go/bin/go
+# Rust: /usr/local/bin/rustc
+```
+
+### Path Resolution Rules
+
+**How Claude uses these paths:**
+
+1. ✅ **Check project CLAUDE.md FIRST** - Looks for tool path in this section
+2. ✅ **Use exact path if specified** - Never uses bare commands like `python` or `node`
+3. ❌ **If [NOT_CONFIGURED]** - Asks user for path and offers to save it here
+4. 💾 **Persist the answer** - Once saved, never asks again for this project
+
+**To configure a tool path:**
+- Use `/configure-tool <toolname> <path>` - Quick command to set and save
+- Or manually edit this section and specify full paths
+- Or run `/project-init` for interactive setup
+
+**Benefits:**
+- ✅ Never specify full path again in this project
+- ✅ Survives `/clear` and new sessions
+- ✅ Team consistency when committed to git
+- ✅ Different projects can use different tool versions
+
+---
+
 ## 📋 Project Overview
 
 **Project Name:** [Your project name]

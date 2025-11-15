@@ -9,7 +9,7 @@ Install the Claude Code Optimization Framework from the GitHub repository.
 
 1. **Fetch repository contents**
    - Download templates, commands, agents, and docs
-   - From: https://github.com/yourusername/Claude_Code_Optimization
+   - From: https://github.com/dtolan/Claude_Code_Optimization
 
 2. **Backup existing configs**
    - Check for existing ~/.claude/CLAUDE.md
@@ -68,7 +68,7 @@ What's Installed:
 Next Steps:
   1. Try: /memory (view your new config)
   2. Try: /optimize (analyze this conversation)
-  3. Read: https://github.com/yourusername/Claude_Code_Optimization
+  3. Read: https://github.com/dtolan/Claude_Code_Optimization
 
 Expected Impact:
   💰 40-80% reduction in token usage
@@ -123,15 +123,15 @@ If automatic installation fails, provide exact commands:
 **Windows:**
 ```powershell
 # Download and install
-curl https://raw.githubusercontent.com/yourusername/Claude_Code_Optimization/main/templates/user-CLAUDE.md -o $env:USERPROFILE\.claude\CLAUDE.md
-curl https://raw.githubusercontent.com/yourusername/Claude_Code_Optimization/main/templates/settings.json -o $env:USERPROFILE\.claude\settings.json
+curl https://raw.githubusercontent.com/dtolan/Claude_Code_Optimization/main/templates/user-CLAUDE.md -o $env:USERPROFILE\.claude\CLAUDE.md
+curl https://raw.githubusercontent.com/dtolan/Claude_Code_Optimization/main/templates/settings.json -o $env:USERPROFILE\.claude\settings.json
 ```
 
 **Mac/Linux:**
 ```bash
 # Download and install
-curl https://raw.githubusercontent.com/yourusername/Claude_Code_Optimization/main/templates/user-CLAUDE.md -o ~/.claude/CLAUDE.md
-curl https://raw.githubusercontent.com/yourusername/Claude_Code_Optimization/main/templates/settings.json -o ~/.claude/settings.json
+curl https://raw.githubusercontent.com/dtolan/Claude_Code_Optimization/main/templates/user-CLAUDE.md -o ~/.claude/CLAUDE.md
+curl https://raw.githubusercontent.com/dtolan/Claude_Code_Optimization/main/templates/settings.json -o ~/.claude/settings.json
 ```
 
 ## Note

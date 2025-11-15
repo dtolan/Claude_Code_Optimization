@@ -53,7 +53,91 @@ Work efficiently to minimize token usage while maximizing code quality and accur
 - Run independent operations in parallel (single message, multiple tools)
 - Chain dependent operations sequentially (use && in bash)
 
-### 4. Model Selection Strategy
+### 4. Tool Path Resolution & Persistence
+
+**CRITICAL: Always check project CLAUDE.md for tool paths BEFORE executing bash commands.**
+
+**Path Resolution Protocol:**
+
+1. **Check project CLAUDE.md first** - Look for "Runtime Environment & Tool Paths" section
+2. **If path is specified** - Use it exactly as written (full path)
+3. **If `[NOT_CONFIGURED]` or missing** - Follow recovery protocol below
+4. **Never assume** - Don't use bare commands like `python`, `node`, `java` without verification
+
+**Auto-Recovery When Tool Not Found:**
+
+If bash command fails with "command not found" or similar error:
+
+```
+Step 1: STOP - Don't continue with broken command
+Step 2: ASK USER clearly:
+  "I need the full path to [tool] for this project.
+
+   What path should I use?"
+
+Step 3: WAIT for user response
+Step 4: TEST the provided path:
+  - Run: [path] --version
+  - Verify it works
+
+Step 5: OFFER to persist:
+  "Would you like me to save this path to project CLAUDE.md?
+   This will prevent me from asking again in future sessions."
+
+Step 6: IF user agrees:
+  - Read/create project CLAUDE.md
+  - Update "Runtime Environment & Tool Paths" section
+  - Replace [NOT_CONFIGURED] with provided path
+  - Confirm saved
+
+Step 7: EXECUTE original command with correct path
+Step 8: REMEMBER path for remainder of session (even if not saved)
+```
+
+**Example Recovery:**
+
+```
+User: "Run the tests"
+
+Attempt: python -m pytest tests/
+Error: python: command not found
+
+Recovery:
+❌ Command failed: python not found
+
+I need the full path to python for this project.
+Checking project CLAUDE.md... [NOT_CONFIGURED]
+
+What path should I use?
+(Example: C:\Python311\python.exe or /usr/local/bin/python3)
+
+> C:\Python311\python.exe
+
+Testing path...
+✅ Python 3.11.5 verified
+
+Would you like me to save this to project CLAUDE.md? (Y/n)
+This prevents me from asking again for this project.
+
+> y
+
+✅ Saved to CLAUDE.md under "Runtime Environment & Tool Paths"
+✅ Retrying: C:\Python311\python.exe -m pytest tests/
+[test output...]
+```
+
+**Benefits of this Protocol:**
+- ✅ Eliminates repeated path specification
+- ✅ Survives `/clear` and new sessions
+- ✅ Team consistency when CLAUDE.md is in git
+- ✅ Project-specific (different projects can use different versions)
+- ✅ Self-healing (automatically recovers from errors)
+
+**Quick Commands:**
+- `/configure-tool python C:\Python311\python.exe` - Save path directly
+- `/project-init` - Interactive full project setup
+
+### 5. Model Selection Strategy
 
 **Use Haiku for:**
 - Planning and validation
