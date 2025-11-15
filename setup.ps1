@@ -1,5 +1,5 @@
 # Claude Code Optimization Framework - Setup Script (Windows)
-# Version 1.0.0
+# Version 1.2.0
 
 param(
     [switch]$Full,
@@ -8,26 +8,65 @@ param(
     [switch]$Yes
 )
 
-Write-Host "Claude Code Optimization Framework v1.0.0" -ForegroundColor Cyan
+Write-Host "Claude Code Optimization Framework v1.2.0" -ForegroundColor Cyan
 Write-Host ("=" * 60)
 Write-Host ""
 
-# Get the script directory
+# Dependency Checking
+Write-Host "Pre-flight checks..." -ForegroundColor Cyan
+
+# Check PowerShell version
+$PSVersion = $PSVersionTable.PSVersion
+if ($PSVersion.Major -lt 5) {
+    Write-Host "  [WARN] PowerShell $($PSVersion) detected (5.1+ recommended)" -ForegroundColor Yellow
+} else {
+    Write-Host "  [OK] PowerShell $($PSVersion)" -ForegroundColor Green
+}
+
+# Check if running from repository
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $CommandsSource = Join-Path $ScriptDir "commands"
 $TemplatesSource = Join-Path $ScriptDir "templates"
 $AgentsSource = Join-Path $ScriptDir "agents"
 
+if (-not (Test-Path $CommandsSource)) {
+    Write-Host "  [FAIL] Commands directory not found" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "Error: Please run this script from the repository root." -ForegroundColor Red
+    exit 1
+}
+Write-Host "  [OK] Repository structure" -ForegroundColor Green
+
+# Check write permissions
 $ClaudeDir = Join-Path $env:USERPROFILE ".claude"
 $CommandsTarget = Join-Path $ClaudeDir "commands"
 $AgentsTarget = Join-Path $ClaudeDir "agents"
 
-# Check if source directories exist
-if (-not (Test-Path $CommandsSource)) {
-    Write-Host "Error: Commands directory not found" -ForegroundColor Red
-    Write-Host "Please run this script from the repository root." -ForegroundColor Yellow
+try {
+    if (-not (Test-Path $ClaudeDir)) {
+        New-Item -ItemType Directory -Path $ClaudeDir -Force -ErrorAction Stop | Out-Null
+    }
+    $testFile = Join-Path $ClaudeDir ".write-test"
+    "test" | Out-File -FilePath $testFile -ErrorAction Stop
+    Remove-Item $testFile -ErrorAction SilentlyContinue
+    Write-Host "  [OK] Write permissions" -ForegroundColor Green
+} catch {
+    Write-Host "  [FAIL] Cannot write to $ClaudeDir" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "Error: Permission denied. Try running as Administrator." -ForegroundColor Red
     exit 1
 }
+
+# Check disk space (need at least 1MB)
+$Drive = (Get-Item $env:USERPROFILE).PSDrive
+$FreeSpace = (Get-PSDrive $Drive.Name).Free
+if ($FreeSpace -lt 1MB) {
+    Write-Host "  [WARN] Low disk space: $([math]::Round($FreeSpace/1MB, 2))MB" -ForegroundColor Yellow
+} else {
+    Write-Host "  [OK] Disk space available" -ForegroundColor Green
+}
+
+Write-Host ""
 
 # Create .claude directory if needed
 if (-not (Test-Path $ClaudeDir)) {
@@ -224,15 +263,99 @@ Write-Host "  3. Start Claude Code" -ForegroundColor Yellow
 Write-Host ("=" * 60) -ForegroundColor Yellow
 Write-Host ""
 
+Write-Host "Verifying installation..." -ForegroundColor Cyan
+Write-Host ""
+
+$VerifyPassed = 0
+$VerifyFailed = 0
+
+# Verify .claude directory
+if (Test-Path $ClaudeDir) {
+    Write-Host "  [OK] .claude directory" -ForegroundColor Green
+    $VerifyPassed++
+} else {
+    Write-Host "  [FAIL] .claude directory not found" -ForegroundColor Red
+    $VerifyFailed++
+}
+
+# Verify commands
+if ($InstallCommands) {
+    if (Test-Path $CommandsTarget) {
+        $CommandCount = (Get-ChildItem -Path $CommandsTarget -Filter "*.md" | Measure-Object).Count
+        if ($CommandCount -gt 0) {
+            Write-Host "  [OK] Commands ($CommandCount files)" -ForegroundColor Green
+            $VerifyPassed++
+        } else {
+            Write-Host "  [FAIL] No command files found" -ForegroundColor Red
+            $VerifyFailed++
+        }
+    } else {
+        Write-Host "  [FAIL] Commands directory not found" -ForegroundColor Red
+        $VerifyFailed++
+    }
+}
+
+# Verify templates
+if ($InstallTemplates) {
+    $UserClaude = Join-Path $ClaudeDir "CLAUDE.md"
+    $SettingsJson = Join-Path $ClaudeDir "settings.json"
+
+    if (Test-Path $UserClaude) {
+        $FileSize = (Get-Item $UserClaude).Length
+        $TokenEstimate = [math]::Round($FileSize / 4)
+        Write-Host "  [OK] CLAUDE.md (~$TokenEstimate tokens)" -ForegroundColor Green
+        $VerifyPassed++
+    } else {
+        Write-Host "  [FAIL] CLAUDE.md not found" -ForegroundColor Red
+        $VerifyFailed++
+    }
+
+    if (Test-Path $SettingsJson) {
+        Write-Host "  [OK] settings.json" -ForegroundColor Green
+        $VerifyPassed++
+    } else {
+        Write-Host "  [FAIL] settings.json not found" -ForegroundColor Red
+        $VerifyFailed++
+    }
+}
+
+# Verify agents
+if ($InstallAgents -and (Test-Path $AgentsSource)) {
+    if (Test-Path $AgentsTarget) {
+        $AgentCount = (Get-ChildItem -Path $AgentsTarget -Filter "*.md" | Measure-Object).Count
+        if ($AgentCount -gt 0) {
+            Write-Host "  [OK] Agents ($AgentCount files)" -ForegroundColor Green
+            $VerifyPassed++
+        } else {
+            Write-Host "  [FAIL] No agent files found" -ForegroundColor Red
+            $VerifyFailed++
+        }
+    } else {
+        Write-Host "  [FAIL] Agents directory not found" -ForegroundColor Red
+        $VerifyFailed++
+    }
+}
+
+Write-Host ""
+Write-Host ("=" * 60) -ForegroundColor Cyan
+if ($VerifyFailed -eq 0) {
+    Write-Host "Verification: All Checks Passed ($VerifyPassed/$VerifyPassed)" -ForegroundColor Green
+} else {
+    Write-Host "Verification: $VerifyPassed passed, $VerifyFailed failed" -ForegroundColor Yellow
+}
+Write-Host ("=" * 60) -ForegroundColor Cyan
+Write-Host ""
+
 Write-Host "Next Steps:" -ForegroundColor Cyan
 Write-Host "  1. Restart VS Code (critical!)" -ForegroundColor White
 if ($InstallCommands) {
-    Write-Host "  2. Type /help to see your new commands" -ForegroundColor White
+    Write-Host "  2. Type /discover-commands to browse available commands" -ForegroundColor White
+    Write-Host "  3. Type /help to see all commands" -ForegroundColor White
 }
 if ($InstallTemplates) {
-    Write-Host "  3. Type /memory to verify CLAUDE.md is loaded" -ForegroundColor White
+    Write-Host "  4. Type /memory to verify CLAUDE.md is loaded" -ForegroundColor White
 }
-Write-Host "  4. Try /optimize to analyze your conversations" -ForegroundColor White
+Write-Host "  5. Try /optimize to analyze your conversations" -ForegroundColor White
 Write-Host ""
 Write-Host "Documentation: https://github.com/dtolan/Claude_Code_Optimization" -ForegroundColor Gray
 Write-Host ""

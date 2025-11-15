@@ -6,7 +6,8 @@
       "Bash(powershell.exe -ExecutionPolicy Bypass -File setup.ps1)",
       "Bash(powershell.exe -Command \"Get-ChildItem $env:USERPROFILE\\.claude\\commands\")",
       "Bash(dir \"C:\\Users\\danto\\.claude\\commands\")",
-      "Bash(powershell.exe:*)"
+      "Bash(powershell.exe:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Claude Code Optimization Framework - Setup Script (Mac/Linux)
-# Version 1.0.0
+# Version 1.2.0
 
 # Colors
 CYAN='\033[0;36m'
@@ -28,9 +28,21 @@ while [[ "$#" -gt 0 ]]; do
     shift
 done
 
-echo -e "${CYAN}Claude Code Optimization Framework v1.0.0${NC}"
+echo -e "${CYAN}Claude Code Optimization Framework v1.2.0${NC}"
 echo "============================================================"
 echo ""
+
+# Dependency Checking
+echo -e "${CYAN}Pre-flight checks...${NC}"
+
+# Check Bash version
+BASH_VERSION_NUM="${BASH_VERSION%%[^0-9.]*}"
+BASH_MAJOR="${BASH_VERSION_NUM%%.*}"
+if [ "$BASH_MAJOR" -lt 4 ]; then
+    echo -e "  ${YELLOW}[WARN] Bash $BASH_VERSION detected (4.0+ recommended)${NC}"
+else
+    echo -e "  ${GREEN}[OK] Bash $BASH_VERSION${NC}"
+fi
 
 # Get script directory
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
@@ -42,12 +54,46 @@ CLAUDE_DIR="$HOME/.claude"
 COMMANDS_TARGET="$CLAUDE_DIR/commands"
 AGENTS_TARGET="$CLAUDE_DIR/agents"
 
-# Check if source directories exist
+# Check if running from repository
 if [ ! -d "$COMMANDS_SOURCE" ]; then
-    echo -e "${RED}Error: Commands directory not found${NC}"
-    echo -e "${YELLOW}Please run this script from the repository root.${NC}"
+    echo -e "  ${RED}[FAIL] Commands directory not found${NC}"
+    echo ""
+    echo -e "${RED}Error: Please run this script from the repository root.${NC}"
     exit 1
 fi
+echo -e "  ${GREEN}[OK] Repository structure${NC}"
+
+# Check write permissions
+if [ ! -d "$CLAUDE_DIR" ]; then
+    mkdir -p "$CLAUDE_DIR" 2>/dev/null
+fi
+
+if [ ! -w "$CLAUDE_DIR" ]; then
+    echo -e "  ${RED}[FAIL] Cannot write to $CLAUDE_DIR${NC}"
+    echo ""
+    echo -e "${RED}Error: Permission denied. Check directory permissions.${NC}"
+    exit 1
+fi
+
+# Test write
+touch "$CLAUDE_DIR/.write-test" 2>/dev/null
+if [ $? -eq 0 ]; then
+    rm -f "$CLAUDE_DIR/.write-test"
+    echo -e "  ${GREEN}[OK] Write permissions${NC}"
+else
+    echo -e "  ${RED}[FAIL] Cannot write to $CLAUDE_DIR${NC}"
+    exit 1
+fi
+
+# Check disk space (need at least 1MB)
+AVAIL=$(df "$HOME" | tail -1 | awk '{print $4}')
+if [ "$AVAIL" -lt 1024 ]; then
+    echo -e "  ${YELLOW}[WARN] Low disk space${NC}"
+else
+    echo -e "  ${GREEN}[OK] Disk space available${NC}"
+fi
+
+echo ""
 
 # Create .claude directory if needed
 if [ ! -d "$CLAUDE_DIR" ]; then
@@ -258,15 +304,99 @@ echo -e "${YELLOW}  3. Start Claude Code${NC}"
 echo -e "${YELLOW}============================================================${NC}"
 echo ""
 
+echo -e "${CYAN}Verifying installation...${NC}"
+echo ""
+
+VERIFY_PASSED=0
+VERIFY_FAILED=0
+
+# Verify .claude directory
+if [ -d "$CLAUDE_DIR" ]; then
+    echo -e "  ${GREEN}[OK] .claude directory${NC}"
+    ((VERIFY_PASSED++))
+else
+    echo -e "  ${RED}[FAIL] .claude directory not found${NC}"
+    ((VERIFY_FAILED++))
+fi
+
+# Verify commands
+if [ "$INSTALL_COMMANDS" = true ]; then
+    if [ -d "$COMMANDS_TARGET" ]; then
+        COMMAND_COUNT=$(find "$COMMANDS_TARGET" -name "*.md" -type f | wc -l)
+        if [ "$COMMAND_COUNT" -gt 0 ]; then
+            echo -e "  ${GREEN}[OK] Commands ($COMMAND_COUNT files)${NC}"
+            ((VERIFY_PASSED++))
+        else
+            echo -e "  ${RED}[FAIL] No command files found${NC}"
+            ((VERIFY_FAILED++))
+        fi
+    else
+        echo -e "  ${RED}[FAIL] Commands directory not found${NC}"
+        ((VERIFY_FAILED++))
+    fi
+fi
+
+# Verify templates
+if [ "$INSTALL_TEMPLATES" = true ]; then
+    USER_CLAUDE="$CLAUDE_DIR/CLAUDE.md"
+    SETTINGS_JSON="$CLAUDE_DIR/settings.json"
+
+    if [ -f "$USER_CLAUDE" ]; then
+        FILE_SIZE=$(wc -c < "$USER_CLAUDE")
+        TOKEN_ESTIMATE=$((FILE_SIZE / 4))
+        echo -e "  ${GREEN}[OK] CLAUDE.md (~$TOKEN_ESTIMATE tokens)${NC}"
+        ((VERIFY_PASSED++))
+    else
+        echo -e "  ${RED}[FAIL] CLAUDE.md not found${NC}"
+        ((VERIFY_FAILED++))
+    fi
+
+    if [ -f "$SETTINGS_JSON" ]; then
+        echo -e "  ${GREEN}[OK] settings.json${NC}"
+        ((VERIFY_PASSED++))
+    else
+        echo -e "  ${RED}[FAIL] settings.json not found${NC}"
+        ((VERIFY_FAILED++))
+    fi
+fi
+
+# Verify agents
+if [ "$INSTALL_AGENTS" = true ] && [ -d "$AGENTS_SOURCE" ]; then
+    if [ -d "$AGENTS_TARGET" ]; then
+        AGENT_COUNT=$(find "$AGENTS_TARGET" -name "*.md" -type f | wc -l)
+        if [ "$AGENT_COUNT" -gt 0 ]; then
+            echo -e "  ${GREEN}[OK] Agents ($AGENT_COUNT files)${NC}"
+            ((VERIFY_PASSED++))
+        else
+            echo -e "  ${RED}[FAIL] No agent files found${NC}"
+            ((VERIFY_FAILED++))
+        fi
+    else
+        echo -e "  ${RED}[FAIL] Agents directory not found${NC}"
+        ((VERIFY_FAILED++))
+    fi
+fi
+
+echo ""
+echo -e "${CYAN}============================================================${NC}"
+if [ "$VERIFY_FAILED" -eq 0 ]; then
+    echo -e "${GREEN}Verification: All Checks Passed ($VERIFY_PASSED/$VERIFY_PASSED)${NC}"
+else
+    echo -e "${YELLOW}Verification: $VERIFY_PASSED passed, $VERIFY_FAILED failed${NC}"
+fi
+echo -e "${CYAN}============================================================${NC}"
+echo ""
+
 echo -e "${CYAN}Next Steps:${NC}"
 echo "  1. Restart VS Code (critical!)"
 if [ "$INSTALL_COMMANDS" = true ]; then
-    echo "  2. Type /help to see your new commands"
+    echo "  2. Type /discover-commands to browse available commands"
+    echo "  3. Type /help to see all commands"
 fi
 if [ "$INSTALL_TEMPLATES" = true ]; then
-    echo "  3. Type /memory to verify CLAUDE.md is loaded"
+    echo "  4. Type /memory to verify CLAUDE.md is loaded"
 fi
-echo "  4. Try /optimize to analyze your conversations"
+echo "  5. Try /optimize to analyze your conversations"
 echo ""
 echo -e "${GRAY}📚 Documentation: https://github.com/dtolan/Claude_Code_Optimization${NC}"
 echo ""
